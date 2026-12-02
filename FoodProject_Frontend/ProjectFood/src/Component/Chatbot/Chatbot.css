@@ -150,6 +150,20 @@
   border-color: #198754;
 }
 
+.chatbot-input button {
+  width: 40px;
+  border: none;
+  border-radius: 50%;
+  background: #198754;
+  color: white;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.chatbot-input button:disabled {
+  background: #aaa;
+  cursor: not-allowed;
+}
 
 
 /* Mobile responsive */
