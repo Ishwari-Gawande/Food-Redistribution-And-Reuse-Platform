@@ -212,13 +212,7 @@ function Chatbot() {
               disabled={loading}
             />
 
-            <button
-              type="submit"
-              disabled={loading || !input.trim()}
-              aria-label="Send message"
-            >
-              ➤
-            </button>
+       
           </form>
 
         </div>
