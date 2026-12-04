@@ -1,109 +1,3 @@
-//package com.food.security;
-//
-//import java.io.IOException;
-//
-//import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-//import org.springframework.security.core.context.SecurityContextHolder;
-//import org.springframework.security.core.userdetails.UserDetails;
-//import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
-//import org.springframework.stereotype.Component;
-//import org.springframework.web.filter.OncePerRequestFilter;
-//
-//import jakarta.servlet.FilterChain;
-//import jakarta.servlet.ServletException;
-//import jakarta.servlet.http.HttpServletRequest;
-//import jakarta.servlet.http.HttpServletResponse;
-//import lombok.RequiredArgsConstructor;
-//import lombok.extern.slf4j.Slf4j;
-//
-//@Component
-//@RequiredArgsConstructor
-//@Slf4j
-//
-//// This filter's doFilterInternal method
-//// - gets called for every request
-//
-//public class CustomJwtVerificationFilter extends OncePerRequestFilter {
-//
-//	private final JwtUtils jwtUtils; // Used for JWT operations
-//	private final CustomUserDetailsService customUserDetailsService;
-//
-//	@Override
-//	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
-//			throws ServletException, IOException {
-//
-//		log.info("****** In Custom JWT Verification Filter ******");
-//
-//		try {
-//			// 1. Check if JWT exists in the incoming request
-//			// Authorization : Bearer eyJhbGciOiJIUzI1NiJ9...
-//
-//			String headerValue = request.getHeader("Authorization");
-//			System.out.println("Authorization = " + headerValue);
-//
-//			if (headerValue != null && headerValue.startsWith("Bearer ")) {
-//				// 2. Remove "Bearer " from the header
-//
-//				String jwt = headerValue.substring(7);
-//				System.out.println("JWT = " + jwt);
-//				log.info("JWT : {}", jwt);
-//
-//				// 3. Extract email from JWT
-//
-//				String email = jwtUtils.extractEmail(jwt);
-//				System.out.println("Email = " + email);
-//				// 4. Authenticate only if email exists and user is not already authenticated
-//
-//				if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-//
-//					// 5. Load user details from database
-//
-//					UserDetails userDetails = customUserDetailsService.loadUserByUsername(email);
-//					System.out.println("Authorities = " + userDetails.getAuthorities());
-//
-//					System.out.println("Token Valid = " + jwtUtils.isTokenValid(jwt));
-//					// 6. Validate JWT
-//					if (jwtUtils.isTokenValid(jwt)) {
-//
-//						// 7. Create Authentication object
-//
-//						UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-//								userDetails, null, userDetails.getAuthorities());
-//
-//						// 8. Add request details
-//
-//						authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-//
-//						// 9. Save Authentication object in SecurityContext
-//						SecurityContextHolder.getContext().setAuthentication(authentication);
-//					}
-//				}
-//
-//			} else {
-//				log.info("*** NO JWT Found ***");
-//			}
-//
-//			// Continue with remaining filter chain
-//			filterChain.doFilter(request, response);
-//
-//		} catch (Exception e) {
-//
-//			System.out.println("JWT ERROR = " + e.getClass().getName());
-//			System.out.println("MESSAGE = " + e.getMessage());
-//
-//			e.printStackTrace();
-//
-//			SecurityContextHolder.clearContext();
-//
-//			response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-//			response.getWriter().write(e.getMessage());
-//
-//			logger.warn("JWT Expired");
-//		}
-//	}
-//}
-
-
 package com.food.security;
 
 import java.io.IOException;
@@ -111,12 +5,10 @@ import java.io.IOException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -127,83 +19,86 @@ import lombok.extern.slf4j.Slf4j;
 @Component
 @RequiredArgsConstructor
 @Slf4j
+
+// This filter's doFilterInternal method
+// - gets called for every request
+
 public class CustomJwtVerificationFilter extends OncePerRequestFilter {
 
-    private final JwtUtils jwtUtils;
+	private final JwtUtils jwtUtils; // Used for JWT operations
+	private final CustomUserDetailsService customUserDetailsService;
 
-    private final CustomUserDetailsService customUserDetailsService;
+	@Override
+	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+			throws ServletException, IOException {
 
-    @Override
-    protected void doFilterInternal(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain filterChain)
-            throws ServletException, IOException {
+		log.info("****** In Custom JWT Verification Filter ******");
 
-        String authorizationHeader =
-                request.getHeader("Authorization");
+		try {
+			// 1. Check if JWT exists in the incoming request
+			// Authorization : Bearer eyJhbGciOiJIUzI1NiJ9...
 
-        // Check whether the request contains a Bearer token
-        if (authorizationHeader != null
-                && authorizationHeader.startsWith("Bearer ")
-                && SecurityContextHolder.getContext()
-                        .getAuthentication() == null) {
+			String headerValue = request.getHeader("Authorization");
+			System.out.println("Authorization = " + headerValue);
 
-            String jwt = authorizationHeader.substring(7).trim();
+			if (headerValue != null && headerValue.startsWith("Bearer ")) {
+				// 2. Remove "Bearer " from the header
 
-            try {
+				String jwt = headerValue.substring(7);
+				System.out.println("JWT = " + jwt);
+				log.info("JWT : {}", jwt);
 
-                if (jwt.isEmpty()) {
-                    throw new IllegalArgumentException(
-                            "Empty JWT token"
-                    );
-                }
+				// 3. Extract email from JWT
 
-                // Extract email and validate token signature and expiry
-                String email = jwtUtils.extractEmail(jwt);
+				String email = jwtUtils.extractEmail(jwt);
+				System.out.println("Email = " + email);
+				// 4. Authenticate only if email exists and user is not already authenticated
 
-                if (email != null && !email.isBlank()) {
+				if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 
-                    // Load user details from database
-                    UserDetails userDetails =
-                            customUserDetailsService
-                                    .loadUserByUsername(email);
+					// 5. Load user details from database
 
-                    // Create authentication object
-                    UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(
-                                    userDetails,
-                                    null,
-                                    userDetails.getAuthorities()
-                            );
+					UserDetails userDetails = customUserDetailsService.loadUserByUsername(email);
+					System.out.println("Authorities = " + userDetails.getAuthorities());
 
-                    // Set request details
-                    authentication.setDetails(
-                            new WebAuthenticationDetailsSource()
-                                    .buildDetails(request)
-                    );
+					System.out.println("Token Valid = " + jwtUtils.isTokenValid(jwt));
+					// 6. Validate JWT
+					if (jwtUtils.isTokenValid(jwt)) {
 
-                    // Save authentication in SecurityContext
-                    SecurityContextHolder.getContext()
-                            .setAuthentication(authentication);
+						// 7. Create Authentication object
 
-                    log.debug("JWT authentication successful");
-                }
+						UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+								userDetails, null, userDetails.getAuthorities());
 
-            } catch (JwtException
-                    | IllegalArgumentException
-                    | UsernameNotFoundException e) {
+						// 8. Add request details
 
-                // Clear invalid authentication
-                SecurityContextHolder.clearContext();
+						authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
-                // Never print or expose the JWT token
-                log.warn("JWT authentication failed: {}",
-                        e.getClass().getSimpleName());
-            }
-        }
+						// 9. Save Authentication object in SecurityContext
+						SecurityContextHolder.getContext().setAuthentication(authentication);
+					}
+				}
 
-        // Continue the filter chain OUTSIDE the try-catch
-        filterChain.doFilter(request, response);
-    }
+			} else {
+				log.info("*** NO JWT Found ***");
+			}
+
+			// Continue with remaining filter chain
+			filterChain.doFilter(request, response);
+
+		} catch (Exception e) {
+
+			System.out.println("JWT ERROR = " + e.getClass().getName());
+			System.out.println("MESSAGE = " + e.getMessage());
+
+			e.printStackTrace();
+
+			SecurityContextHolder.clearContext();
+
+			response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+			response.getWriter().write(e.getMessage());
+
+			logger.warn("JWT Expired");
+		}
+	}
 }
