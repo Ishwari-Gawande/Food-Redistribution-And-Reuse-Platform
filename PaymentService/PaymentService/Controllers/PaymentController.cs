@@ -179,6 +179,12 @@ namespace PaymentService.Controllers
             return Ok(payments);
         }
 
-   
+        [HttpGet("industry/{industryId}")]
+        public async Task<IActionResult> IndustryHistory(long industryId)
+        {
+            var payments = await repository.GetByIndustryIdAsync(industryId);
+
+            return Ok(payments);
+        }
     }
 }
