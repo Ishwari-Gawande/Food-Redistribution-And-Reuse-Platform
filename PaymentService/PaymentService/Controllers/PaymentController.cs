@@ -157,14 +157,7 @@ namespace PaymentService.Controllers
             });
         }
 
-        /// <summary>
-        /// Re-attempts the donor payout for a payment that was verified
-        /// (Status == SUCCESS) but whose payout hasn't landed yet -
-        /// e.g. because the donor registered their payout account late,
-        /// or a previous payout attempt failed.
-        /// </summary>
-        
-
+    
         [HttpGet("{orderId}")]
         public async Task<IActionResult> GetPayment(string orderId)
         {
