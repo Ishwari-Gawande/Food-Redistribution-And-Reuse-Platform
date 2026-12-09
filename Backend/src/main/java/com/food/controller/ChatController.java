@@ -16,5 +16,11 @@ public class ChatController {
     public ChatController(ChatService chatService) {
         this.chatService = chatService;
     }
+    @PostMapping
+    public ChatResponse chat(@RequestBody ChatRequest request) {
 
+        String reply = chatService.getReply(request.getMessage());
+
+        return new ChatResponse(reply);
+    }
 }
