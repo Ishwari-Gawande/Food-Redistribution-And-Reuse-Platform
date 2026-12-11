@@ -165,3 +165,16 @@
   cursor: not-allowed;
 }
 
+
+/* Mobile responsive */
+@media (max-width: 480px) {
+  .chatbot-container {
+    bottom: 15px;
+    right: 15px;
+  }
+
+  .chatbot-window {
+    width: min(350px, calc(100vw - 30px));
+    height: min(480px, calc(100vh - 100px));
+  }
+}
