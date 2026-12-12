@@ -37,7 +37,12 @@ namespace PaymentService.Repository
                 .Where(x => x.DonorId == donorId)
                 .ToListAsync();
         }
-
+public async Task<List<Payment>> GetByIndustryIdAsync(long industryId)
+        {
+            return await context.Payments
+                .Where(x => x.IndustryId == industryId)
+                .ToListAsync();
+        }
         
     }
 }
