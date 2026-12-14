@@ -137,6 +137,11 @@
     margin-top:6px;
 }
 
+@media(max-width:900px){
+    .payment-page{
+        padding:24px;
+    }
+}
 .payment-page footer{
     text-align:center;
     margin-top:70px;
