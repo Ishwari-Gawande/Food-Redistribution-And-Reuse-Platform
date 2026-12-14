@@ -144,8 +144,3 @@
     font-size:13px;
 }
 
-@media(max-width:900px){
-    .payment-page{
-        padding:24px;
-    }
-}
