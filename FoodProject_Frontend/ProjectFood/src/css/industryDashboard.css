@@ -55,15 +55,4 @@
 }
 
 /* Keep header text white even if other table styles override it */
-.pending-container table thead th {
-    color: white !important;
-}
 
-/* Optional: rounded top corners */
-.pending-container table thead th:first-child {
-    border-top-left-radius: 8px;
-}
-
-.pending-container table thead th:last-child {
-    border-top-right-radius: 8px;
-}
