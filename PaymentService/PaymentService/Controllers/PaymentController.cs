@@ -158,18 +158,7 @@ namespace PaymentService.Controllers
         }
 
     
-        [HttpGet("{orderId}")]
-        public async Task<IActionResult> GetPayment(string orderId)
-        {
-            var payment = await repository.GetByOrderIdAsync(orderId);
-
-            if (payment == null)
-            {
-                return NotFound("Payment not found.");
-            }
-
-            return Ok(payment);
-        }
+  
 
         [HttpGet("donor/{donorId}")]
         public async Task<IActionResult> DonorHistory(long donorId)
