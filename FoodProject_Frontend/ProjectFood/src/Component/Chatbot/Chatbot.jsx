@@ -101,7 +101,129 @@ function Chatbot() {
   };
 
   return (
+    <div className="chatbot-container">
 
+      {/* Floating chatbot button */}
+      {!isOpen && (
+        <button
+          className="chatbot-toggle"
+          onClick={() => setIsOpen(true)}
+          aria-label="Open chatbot"
+        >
+          💬
+        </button>
+      )}
+
+      {/* Chat window */}
+      {isOpen && (
+        <div className="chatbot-window">
+
+          {/* Header */}
+          <div className="chatbot-header">
+            <div>
+              <h3>Beyond Ways Assistant</h3>
+              <span>● Online</span>
+            </div>
+
+            <button
+              className="chatbot-close"
+              onClick={() => setIsOpen(false)}
+              aria-label="Close chatbot"
+            >
+              ✕
+            </button>
+          </div>
+
+          {/* Messages */}
+          <div
+            className="chatbot-messages"
+            aria-live="polite"
+          >
+            {messages.map((msg, index) => (
+              <div
+                key={index}
+                className={`chat-message ${msg.sender}`}
+              >
+                <div className="message-bubble">
+                  {msg.text}
+                </div>
+              </div>
+            ))}
+
+            {/* Typing indicator */}
+            {loading && (
+              <div className="chat-message bot">
+                <div className="message-bubble">
+                  Typing...
+                </div>
+              </div>
+            )}
+
+            {/* Auto-scroll reference */}
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Quick questions */}
+          <div className="chatbot-quick-questions">
+
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() =>
+                handleQuickQuestion("What is Beyond Ways?")
+              }
+            >
+              About us
+            </button>
+
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() =>
+                handleQuickQuestion("How can I donate food?")
+              }
+            >
+              Donate food
+            </button>
+
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() =>
+                handleQuickQuestion("How can I request food?")
+              }
+            >
+              Request food
+            </button>
+
+          </div>
+
+          {/* Input form */}
+          <form
+            className="chatbot-input"
+            onSubmit={handleSubmit}
+          >
+            <input
+              type="text"
+              placeholder="Type your message..."
+              value={input}
+              maxLength={1000}
+              onChange={(e) => setInput(e.target.value)}
+              disabled={loading}
+            />
+
+            <button
+              type="submit"
+              disabled={loading || !input.trim()}
+              aria-label="Send message"
+            >
+              ➤
+            </button>
+          </form>
+
+        </div>
+      )}
+    </div>
   );
 }
 
